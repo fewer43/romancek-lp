@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Romancek.cz - Diskrétní seznamka pro dospělé</title>
+  <meta name="description" content="Romancek.cz - Diskrétní seznamka pro dospělé. Poznejte ženy ve Vašem okolí, které hledají setkání.">
+  <meta property="og:title" content="Romancek.cz - Diskrétní seznamka">
+  <meta property="og:description" content="Poznejte ženy ve Vašem okolí, které hledají diskrétní setkání.">
+  <meta property="og:image" content="/assets/images/meta.jpg">
+  <meta property="og:type" content="website">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { 
+      height: 100%; 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background: #0d0d0d;
+      color: #fff;
+      min-height: 100vh;
+    }
+    .header {
+      background: linear-gradient(180deg, #1a0a0a 0%, #0d0d0d 100%);
+      padding: 15px 20px;
+      text-align: center;
+      border-bottom: 1px solid #2a1515;
+    }
+    .logo {
+      font-size: 26px;
+      font-weight: 700;
+      color: #ff4757;
+      letter-spacing: -1px;
+    }
+    .logo span { color: #fff; }
+    .tagline {
+      font-size: 11px;
+      color: #888;
+      margin-top: 3px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .hero {
+      position: relative;
+      height: 280px;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, #2d1f1f 0%, #1a0a0a 100%);
+    }
+    .hero-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(180deg, transparent 0%, #0d0d0d 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .badge {
+      background: #ff4757;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 20px;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .hero-title {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+    .hero-title span { color: #ff4757; }
+    .hero-sub {
+      font-size: 15px;
+      color: #aaa;
+      max-width: 300px;
+    }
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      padding: 20px;
+      background: #1a1a1a;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 24px;
+      font-weight: 700;
+      color: #ff4757;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: #666;
+      text-transform: uppercase;
+    }
+    .profiles-section {
+      padding: 25px 15px;
+    }
+    .section-title {
+      font-size: 14px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: #ff4757;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .profile-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .profile-scroll::-webkit-scrollbar { display: none; }
+    .profile-card {
+      flex-shrink: 0;
+      width: 140px;
+      background: #1a1a1a;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .profile-card:active { transform: scale(0.98); }
+    .profile-img {
+      height: 160px;
+      background: linear-gradient(135deg, #2d1f1f, #1a0a0a);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #444;
+      font-size: 40px;
+    }
+    .profile-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .profile-online {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 10px;
+      height: 10px;
+      background: #2ed573;
+      border-radius: 50%;
+      border: 2px solid #1a1a1a;
+    }
+    .profile-info {
+      padding: 10px;
+    }
+    .profile-name {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+    .profile-loc {
+      font-size: 11px;
+      color: #666;
+    }
+    .main-cta {
+      padding: 25px 20px;
+    }
+    .age-check {
+      background: linear-gradient(135deg, #1a1a1a, #222);
+      border: 1px solid #333;
+      border-radius: 16px;
+      padding: 25px 20px;
+      text-align: center;
+    }
+    .age-icon {
+      font-size: 40px;
+      margin-bottom: 15px;
+    }
+    .age-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .age-sub {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 20px;
+    }
+    .age-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .age-btn {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .age-btn:active { transform: scale(0.98); }
+    .btn-yes {
+      background: linear-gradient(135deg, #ff4757, #ff2e44);
+      color: #fff;
+      box-shadow: 0 5px 20px rgba(255,71,87,0.4);
+    }
+    .btn-no {
+      background: #2a2a2a;
+      color: #888;
+    }
+    .trust-row {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+      font-size: 11px;
+      color: #666;
+    }
+    .features {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .feature {
+      background: #1a1a1a;
+      border-radius: 12px;
+      padding: 15px;
+      text-align: center;
+    }
+    .feature-icon {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    .feature-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .feature-desc {
+      font-size: 11px;
+      color: #666;
+    }
+    .message-popup {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      background: linear-gradient(135deg, #1a1a1a, #222);
+      border: 1px solid #ff4757;
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 100;
+      animation: slideUp 0.5s ease;
+      cursor: pointer;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .msg-avatar {
+      width: 45px;
+      height: 45px;
+      background: linear-gradient(135deg, #ff4757, #ff6b7a);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .msg-content {
+      flex: 1;
+    }
+    .msg-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .msg-text {
+      font-size: 12px;
+      color: #888;
+    }
+    .msg-time {
+      font-size: 10px;
+      color: #ff4757;
+    }
+    .hidden { display: none !important; }
+    .footer {
+      padding: 20px;
+      text-align: center;
+      font-size: 10px;
+      color: #444;
+      border-top: 1px solid #1a1a1a;
+    }
+    .footer a { color: #666; margin: 0 8px; }
+    /* Mini Chat Window */
+    .chat-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 200;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 20px;
+    }
+    .chat-overlay.active { display: flex; }
+    .mini-chat {
+      background: #1a1a1a;
+      border: 1px solid #ff4757;
+      border-radius: 16px 16px 0 0;
+      width: 100%;
+      max-width: 380px;
+      max-height: 70vh;
+      display: flex;
+      flex-direction: column;
+      animation: chatSlideUp 0.3s ease;
+    }
+    @keyframes chatSlideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .chat-header {
+      background: linear-gradient(135deg, #ff4757, #ff2e44);
+      padding: 15px;
+      border-radius: 16px 16px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .chat-avatar {
+      width: 45px;
+      height: 45px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: bold;
+      color: #ff4757;
+    }
+    .chat-user-info { flex: 1; }
+    .chat-user-name { font-weight: 700; font-size: 16px; }
+    .chat-user-status { font-size: 12px; opacity: 0.8; }
+    .chat-close {
+      width: 30px;
+      height: 30px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      min-height: 200px;
+      max-height: 300px;
+    }
+    .chat-msg {
+      margin-bottom: 12px;
+      max-width: 80%;
+    }
+    .chat-msg.incoming {
+      background: #2a2a2a;
+      padding: 12px 15px;
+      border-radius: 15px 15px 15px 0;
+      font-size: 14px;
+    }
+    .chat-msg.outgoing {
+      background: linear-gradient(135deg, #ff4757, #ff2e44);
+      padding: 12px 15px;
+      border-radius: 15px 15px 0 15px;
+      margin-left: auto;
+      font-size: 14px;
+    }
+    .chat-typing {
+      font-size: 12px;
+      color: #888;
+      font-style: italic;
+    }
+    .chat-locked {
+      background: linear-gradient(135deg, #1a1a1a, #222);
+      border-top: 1px solid #333;
+      padding: 20px;
+      text-align: center;
+    }
+    .chat-locked-text {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 15px;
+    }
+    .chat-locked-btn {
+      background: linear-gradient(135deg, #ff4757, #ff2e44);
+      color: #fff;
+      border: none;
+      padding: 15px 30px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="logo"><span>Romancek</span>.cz</div>
+    <div class="tagline">Diskrétní setkání pro dospělé</div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="badge">▶ Jen pro dospele 18+</div>
+      <h1 class="hero-title">
+        Ženy ve Vašem okolí<br><span>hledají diskrétní setkání</span>
+      </h1>
+      <p class="hero-sub">Žádné závazky. Žádné otázky. Jen zábava.</p>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num" id="onlineCount">2,847</div>
+      <div class="stat-label">Online teď</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">89%</div>
+      <div class="stat-label">Ženy</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">45+</div>
+      <div class="stat-label">Preferovaný věk</div>
+    </div>
+  </div>
+
+  <!-- Profiles -->
+  <section class="profiles-section">
+    <div class="section-title">Ženy online ve Vašem okolí</div>
+    <div class="profile-scroll">
+      <div class="profile-card" onclick="scrollToAge()">
+        <div class="profile-img">
+          <img src="/assets/images/profile1.jpg" alt="" onerror="this.style.display='none';this.parentElement.innerHTML='L'">
+          <div class="profile-online"></div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-name">Lenka, 47</div>
+          <div class="profile-loc">Praha • 3 km</div>
+        </div>
+      </div>
+      <div class="profile-card" onclick="scrollToAge()">
+        <div class="profile-img">
+          <img src="/assets/images/profile2.jpg" alt="" onerror="this.style.display='none';this.parentElement.innerHTML='M'">
+          <div class="profile-online"></div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-name">Monika, 52</div>
+          <div class="profile-loc">Brno • 5 km</div>
+        </div>
+      </div>
+      <div class="profile-card" onclick="scrollToAge()">
+        <div class="profile-img">
+          <img src="/assets/images/profile3.jpg" alt="" onerror="this.style.display='none';this.parentElement.innerHTML='P'">
+        </div>
+        <div class="profile-info">
+          <div class="profile-name">Petra, 49</div>
+          <div class="profile-loc">Ostrava • 8 km</div>
+        </div>
+      </div>
+      <div class="profile-card" onclick="scrollToAge()">
+        <div class="profile-img">
+          <img src="/assets/images/profile4.jpg" alt="" onerror="this.style.display='none';this.parentElement.innerHTML='J'">
+          <div class="profile-online"></div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-name">Jana, 44</div>
+          <div class="profile-loc">Plzeň • 2 km</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <div class="feature">
+      <div class="feature-icon">●</div>
+      <div class="feature-title">100% Diskretni</div>
+      <div class="feature-desc">Nikdo se nedozvi</div>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">✉</div>
+      <div class="feature-title">Primy chat</div>
+      <div class="feature-desc">Bez skrytych poplatku</div>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">⌂</div>
+      <div class="feature-title">Ve Vasem okoli</div>
+      <div class="feature-desc">Realna setkani</div>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">►</div>
+      <div class="feature-title">Rychle spojeni</div>
+      <div class="feature-desc">Odpoved do minuty</div>
+    </div>
+  </section>
+
+  <!-- Age Check -->
+  <section class="main-cta" id="ageSection">
+    <div class="age-check">
+      <div class="age-icon">♥</div>
+      <div class="age-title">Potvrďte svůj věk</div>
+      <div class="age-sub">Tato stránka je určena pouze pro dospělé osoby</div>
+      <div class="age-buttons">
+        <button class="age-btn btn-yes" id="ageYes">ANO, JE MI 18+ LET</button>
+        <button class="age-btn btn-no" id="ageNo">NE, ODEJÍT</button>
+      </div>
+      <div class="trust-row">
+        <span>● Diskretni</span>
+        <span>✓ Overeno</span>
+        <span>♥ Aktivni zeny</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div>© 2024 Romancek.cz</div>
+    <div style="margin-top:8px;">
+      <a href="#">Podmínky</a>
+      <a href="#">Soukromí</a>
+      <a href="#">18 U.S.C. 2257</a>
+    </div>
+  </footer>
+
+  <!-- Message Popup -->
+  <div class="message-popup hidden" id="msgPopup" onclick="openMiniChat()">
+    <div class="msg-avatar">L</div>
+    <div class="msg-content">
+      <div class="msg-name">Lenka, 47</div>
+      <div class="msg-text">Ahoj, libis se mi...</div>
+    </div>
+    <div class="msg-time">ted</div>
+  </div>
+
+  <!-- Mini Chat Overlay -->
+  <div class="chat-overlay" id="chatOverlay">
+    <div class="mini-chat">
+      <div class="chat-header">
+        <div class="chat-avatar">L</div>
+        <div class="chat-user-info">
+          <div class="chat-user-name">Lenka, 47</div>
+          <div class="chat-user-status">● online</div>
+        </div>
+        <div class="chat-close" onclick="closeMiniChat()">✕</div>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <!-- Messages will appear here -->
+      </div>
+      <div class="chat-locked">
+        <div class="chat-locked-text">Pro pokracovani v chatu je nutna registrace</div>
+        <button class="chat-locked-btn" onclick="goToOffer()">POKRACOVAT ♥</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tracking Script -->
+  <script>
+    const LP_VERSION = 'cz-v5-advertorial';
+    let visitorId = localStorage.getItem('vid_cz');
+    let userSegment = '45plus'; // Default to 45+ for this LP
+    
+    if (!visitorId) {
+      visitorId = 'czv5_' + Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+      localStorage.setItem('vid_cz', visitorId);
+    }
+
+    // Track page view
+    const trackImg = new Image();
+    trackImg.src = `/track?lp=${LP_VERSION}&vid=${visitorId}&_=${Date.now()}`;
+
+    // Config
+    const LINK_A = '/click?lp=' + LP_VERSION + '&vid=' + visitorId + '&segment=45plus';
+    const LINK_B = '/click?lp=' + LP_VERSION + '&vid=' + visitorId + '&segment=below45';
+
+    // Scroll to age section
+    function scrollToAge() {
+      document.getElementById('ageSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Go to offer
+    function goToOffer() {
+      window.location.href = LINK_A;
+    }
+
+    // ============ MINI CHAT ============
+    const chatMessages = document.getElementById('chatMessages');
+    const chatOverlay = document.getElementById('chatOverlay');
+    
+    const chatScript = [
+      { type: 'incoming', text: 'Ahoj, libis se mi... ♥', delay: 0 },
+      { type: 'incoming', text: 'Vsimla jsem si, ze jsi z meho okoli', delay: 1200 },
+      { type: 'incoming', text: 'Rad bych te poznala osobne...', delay: 2400 },
+      { type: 'incoming', text: 'Mas cas tento tyden?', delay: 3600 }
+    ];
+
+    function openMiniChat() {
+      document.getElementById('msgPopup').classList.add('hidden');
+      chatOverlay.classList.add('active');
+      chatMessages.innerHTML = '';
+      
+      // Play chat script
+      chatScript.forEach((msg, index) => {
+        setTimeout(() => {
+          // Show typing
+          if (index > 0) {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'chat-typing';
+            typingDiv.id = 'typing';
+            typingDiv.textContent = 'Lenka pise...';
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            setTimeout(() => {
+              const typing = document.getElementById('typing');
+              if (typing) typing.remove();
+              addChatMessage(msg.type, msg.text);
+            }, 800);
+          } else {
+            addChatMessage(msg.type, msg.text);
+          }
+        }, msg.delay);
+      });
+    }
+
+    function addChatMessage(type, text) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'chat-msg ' + type;
+      msgDiv.textContent = text;
+      chatMessages.appendChild(msgDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function closeMiniChat() {
+      chatOverlay.classList.remove('active');
+    }
+
+    // Close on overlay click
+    chatOverlay.addEventListener('click', function(e) {
+      if (e.target === chatOverlay) {
+        closeMiniChat();
+      }
+    });
+
+    // Age buttons
+    document.getElementById('ageYes').addEventListener('click', function() {
+      window.location.href = LINK_A;
+    });
+
+    document.getElementById('ageNo').addEventListener('click', function() {
+      window.location.href = 'https://google.com';
+    });
+
+    // Animate online count
+    setInterval(() => {
+      const el = document.getElementById('onlineCount');
+      const base = 2847;
+      const variation = Math.floor(Math.random() * 100) - 50;
+      el.textContent = (base + variation).toLocaleString('cs-CZ');
+    }, 5000);
+
+    // Show message popup after delay
+    setTimeout(() => {
+      document.getElementById('msgPopup').classList.remove('hidden');
+    }, 4000);
+  </script>
+</body>
+</html>

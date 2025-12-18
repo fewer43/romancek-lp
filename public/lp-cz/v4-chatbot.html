@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Romancek.cz - AI Matchmaker</title>
+  <meta name="description" content="Romancek.cz - Diskrétní seznamka pro dospělé. Poznejte ženy ve Vašem okolí, které hledají setkání.">
+  <meta property="og:title" content="Romancek.cz - Diskrétní seznamka">
+  <meta property="og:description" content="Poznejte ženy ve Vašem okolí, které hledají diskrétní setkání.">
+  <meta property="og:image" content="/assets/images/meta.jpg">
+  <meta property="og:type" content="website">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { 
+      height: 100%; 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background: #0a0a0f;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .header {
+      background: linear-gradient(180deg, #1a1a2e 0%, #0a0a0f 100%);
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .bot-avatar {
+      width: 45px;
+      height: 45px;
+      background: linear-gradient(135deg, #e63946, #f4a261);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .bot-info {
+      flex: 1;
+    }
+    .bot-name {
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .bot-status {
+      font-size: 12px;
+      color: #4ade80;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .bot-status::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: #4ade80;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .chat-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .message {
+      max-width: 85%;
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .message.bot {
+      align-self: flex-start;
+    }
+    .message.user {
+      align-self: flex-end;
+    }
+    .message-bubble {
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .bot .message-bubble {
+      background: #1e1e2e;
+      border-bottom-left-radius: 4px;
+    }
+    .user .message-bubble {
+      background: linear-gradient(135deg, #e63946, #d62839);
+      border-bottom-right-radius: 4px;
+    }
+    .typing {
+      display: flex;
+      gap: 4px;
+      padding: 15px 20px;
+    }
+    .typing span {
+      width: 8px;
+      height: 8px;
+      background: #666;
+      border-radius: 50%;
+      animation: typing 1.4s infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing {
+      0%, 100% { opacity: 0.3; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-5px); }
+    }
+    .options-container {
+      padding: 15px 20px;
+      background: linear-gradient(180deg, transparent 0%, #0a0a0f 20%);
+      position: sticky;
+      bottom: 0;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option-btn {
+      display: block;
+      width: 100%;
+      padding: 15px 20px;
+      background: #1e1e2e;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 15px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .option-btn:hover {
+      background: #2a2a3e;
+      border-color: #e63946;
+    }
+    .option-btn:active {
+      transform: scale(0.98);
+    }
+    .cta-container {
+      padding: 20px;
+      text-align: center;
+      display: none;
+    }
+    .cta-container.active { display: block; }
+    .match-found {
+      background: linear-gradient(135deg, rgba(230,57,70,0.2), rgba(244,162,97,0.2));
+      border: 1px solid rgba(230,57,70,0.3);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 15px;
+    }
+    .match-avatars {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+    .match-avatar {
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      border: 3px solid #0a0a0f;
+      margin-left: -15px;
+      background: linear-gradient(135deg, #e63946, #f4a261);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    .match-avatar:first-child { margin-left: 0; }
+    .match-avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .match-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .match-sub {
+      font-size: 13px;
+      color: rgba(255,255,255,0.7);
+    }
+    .cta-btn {
+      display: block;
+      width: 100%;
+      padding: 18px 30px;
+      background: linear-gradient(135deg, #e63946 0%, #d62839 100%);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(230,57,70,0.4);
+    }
+    .cta-btn:active {
+      transform: scale(0.98);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="bot-avatar">♥</div>
+    <div class="bot-info">
+      <div class="bot-name">Romancek.cz</div>
+      <div class="bot-status">Online - připraven pomoci</div>
+    </div>
+  </header>
+
+  <!-- Chat Container -->
+  <div class="chat-container" id="chatContainer">
+    <!-- Messages will be added here -->
+  </div>
+
+  <!-- Options Container -->
+  <div class="options-container" id="optionsContainer">
+    <div class="options" id="options">
+      <!-- Options will be added here -->
+    </div>
+  </div>
+
+  <!-- CTA Container -->
+  <div class="cta-container" id="ctaContainer">
+    <div class="match-found">
+      <div class="match-avatars">
+        <div class="match-avatar">
+          <img src="/assets/images/match1.jpg" alt="" onerror="this.style.display='none';this.parentElement.textContent='L'">
+        </div>
+        <div class="match-avatar">
+          <img src="/assets/images/match2.jpg" alt="" onerror="this.style.display='none';this.parentElement.textContent='M'">
+        </div>
+        <div class="match-avatar">
+          <img src="/assets/images/match3.jpg" alt="" onerror="this.style.display='none';this.parentElement.textContent='P'">
+        </div>
+      </div>
+      <div class="match-title">♥ Nalezeno <span id="matchCount">8</span> kompatibilnich zen!</div>
+      <div class="match-sub">Ve Vašem okolí, online právě teď</div>
+    </div>
+    <button class="cta-btn" id="ctaBtn">
+      ZOBRAZIT PROFILY →
+    </button>
+  </div>
+
+  <!-- Tracking Script -->
+  <script>
+    const LP_VERSION = 'cz-v4-chatbot';
+    let visitorId = localStorage.getItem('vid_cz');
+    
+    if (!visitorId) {
+      visitorId = 'czv4_' + Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+      localStorage.setItem('vid_cz', visitorId);
+    }
+
+    // Track page view
+    const trackImg = new Image();
+    trackImg.src = `/track?lp=${LP_VERSION}&vid=${visitorId}&_=${Date.now()}`;
+
+    // State
+    let userSegment = 'below45';
+    let currentStep = 0;
+
+    // Config
+    const LINK_A = '/click?lp=' + LP_VERSION + '&vid=' + visitorId + '&segment=45plus';
+    const LINK_B = '/click?lp=' + LP_VERSION + '&vid=' + visitorId + '&segment=below45';
+
+    // Conversation flow - 2 kroki (wiek + intencja)
+    const conversation = [
+      {
+        bot: "Ahoj ♥ Jsem Vas osobni Matchmaker. Kolik Vam je let?",
+        options: [
+          { text: "◆ Je mi 45 let nebo vice", value: "45plus" },
+          { text: "◇ Je mi mene nez 45 let", value: "below45" }
+        ]
+      },
+      {
+        bot: "Super! A jaky typ vztahu hledate?",
+        options: [
+          { text: "♥ Vazny vztah", value: "serious" },
+          { text: "♦ Nezavazne setkani", value: "casual" },
+          { text: "♣ Uvidim podle situace", value: "both" }
+        ]
+      },
+      {
+        bot: "Vyborne! Hledam kompatibilni zeny...",
+        options: []
+      }
+    ];
+
+    const chatContainer = document.getElementById('chatContainer');
+    const optionsContainer = document.getElementById('options');
+
+    function addBotMessage(text) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'message bot';
+      msgDiv.innerHTML = `<div class="message-bubble">${text}</div>`;
+      chatContainer.appendChild(msgDiv);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function addUserMessage(text) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'message user';
+      msgDiv.innerHTML = `<div class="message-bubble">${text}</div>`;
+      chatContainer.appendChild(msgDiv);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function showTyping() {
+      const typingDiv = document.createElement('div');
+      typingDiv.className = 'message bot';
+      typingDiv.id = 'typing';
+      typingDiv.innerHTML = `<div class="message-bubble typing"><span></span><span></span><span></span></div>`;
+      chatContainer.appendChild(typingDiv);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function hideTyping() {
+      const typing = document.getElementById('typing');
+      if (typing) typing.remove();
+    }
+
+    function showOptions(options) {
+      optionsContainer.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt.text;
+        btn.addEventListener('click', () => handleOption(opt));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleOption(option) {
+      // Add user message
+      addUserMessage(option.text);
+      
+      // Track age segment
+      if (option.value === '45plus') {
+        userSegment = '45plus';
+      } else if (option.value === 'below45') {
+        userSegment = 'below45';
+      }
+
+      // Clear options
+      optionsContainer.innerHTML = '';
+      
+      // Move to next step
+      currentStep++;
+      
+      if (currentStep < conversation.length) {
+        // Show typing
+        showTyping();
+        
+        setTimeout(() => {
+          hideTyping();
+          const step = conversation[currentStep];
+          addBotMessage(step.bot);
+          
+          if (step.options.length > 0) {
+            setTimeout(() => showOptions(step.options), 300);
+          } else {
+            // Final step - show results
+            setTimeout(showResults, 2000);
+          }
+        }, 1500);
+      }
+    }
+
+    function showResults() {
+      showTyping();
+      setTimeout(() => {
+        hideTyping();
+        
+        const matchCount = userSegment === '45plus' ? 
+          Math.floor(Math.random() * 8) + 8 : 
+          Math.floor(Math.random() * 15) + 15;
+        
+        addBotMessage(`♥ Nasel jsem <strong>${matchCount} zen</strong> ve Vasem okoli. Jsou online a cekaji na Vas!`);
+        
+        document.getElementById('matchCount').textContent = matchCount;
+        document.getElementById('optionsContainer').classList.add('hidden');
+        document.getElementById('ctaContainer').classList.add('active');
+      }, 2000);
+    }
+
+    // CTA click
+    document.getElementById('ctaBtn').addEventListener('click', function() {
+      window.location.href = userSegment === '45plus' ? LINK_A : LINK_B;
+    });
+
+    // Start conversation
+    setTimeout(() => {
+      const step = conversation[0];
+      addBotMessage(step.bot);
+      setTimeout(() => showOptions(step.options), 500);
+    }, 1000);
+  </script>
+</body>
+</html>

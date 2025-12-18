@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LP Tracker - Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .card-hover { transition: transform 0.2s, box-shadow 0.2s; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(0,0,0,0.15); }
+    .stat-up { color: #10b981; }
+    .stat-down { color: #ef4444; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <!-- Header -->
+  <header class="gradient-bg text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <i data-lucide="bar-chart-3" class="w-8 h-8"></i>
+          <h1 class="text-2xl font-bold">LP Tracker</h1>
+        </div>
+        <div class="flex items-center gap-4">
+          <input type="date" id="dateFilter" 
+                 class="px-4 py-2 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50">
+          <button onclick="refreshStats()" class="flex items-center gap-2 px-4 py-2 bg-white/20 rounded-lg hover:bg-white/30 transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            Odśwież
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Wyświetlenia</p>
+            <p class="text-3xl font-bold text-gray-800" id="totalViews">0</p>
+          </div>
+          <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+            <i data-lucide="eye" class="w-6 h-6 text-blue-600"></i>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Kliknięcia</p>
+            <p class="text-3xl font-bold text-gray-800" id="totalClicks">0</p>
+          </div>
+          <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+            <i data-lucide="mouse-pointer-click" class="w-6 h-6 text-green-600"></i>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Leady</p>
+            <p class="text-3xl font-bold text-gray-800" id="totalLeads">0</p>
+          </div>
+          <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+            <i data-lucide="user-check" class="w-6 h-6 text-purple-600"></i>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-white rounded-xl shadow-md p-6 card-hover">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-gray-500 text-sm font-medium">Przychód</p>
+            <p class="text-3xl font-bold text-gray-800" id="totalRevenue">0 PLN</p>
+          </div>
+          <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+            <i data-lucide="coins" class="w-6 h-6 text-yellow-600"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Table -->
+    <div class="bg-white rounded-xl shadow-md overflow-hidden mb-8">
+      <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+        <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
+          <i data-lucide="layout-grid" class="w-5 h-5"></i>
+          Statystyki Landing Pages
+        </h2>
+        <span class="text-sm text-gray-500" id="statsDate">Dzisiaj</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">LP</th>
+              <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Wyświetlenia</th>
+              <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Kliknięcia</th>
+              <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">CTR</th>
+              <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Leady</th>
+              <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">CR</th>
+              <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Przychód</th>
+              <th class="px-6 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">Akcje</th>
+            </tr>
+          </thead>
+          <tbody id="statsTable" class="divide-y divide-gray-200">
+            <!-- Dynamic content -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Total Stats Table -->
+    <div class="bg-white rounded-xl shadow-md overflow-hidden mb-8">
+      <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
+          <i data-lucide="trophy" class="w-5 h-5"></i>
+          Statystyki Całkowite
+        </h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">LP</th>
+              <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Wyświetlenia</th>
+              <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Kliknięcia</th>
+              <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">CTR</th>
+              <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Leady</th>
+              <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">CR</th>
+              <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Przychód</th>
+            </tr>
+          </thead>
+          <tbody id="totalStatsTable" class="divide-y divide-gray-200">
+            <!-- Dynamic content -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- LP Links -->
+    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
+          <i data-lucide="link" class="w-5 h-5"></i>
+          Linki do Landing Pages
+        </h2>
+      </div>
+      <div class="p-6 grid grid-cols-1 md:grid-cols-5 gap-4">
+        <a href="/lp/v1" target="_blank" class="flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg hover:from-blue-600 hover:to-blue-700 transition font-medium">
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          LP v1 - Minimalistyczny
+        </a>
+        <a href="/lp/v2" target="_blank" class="flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg hover:from-green-600 hover:to-green-700 transition font-medium">
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          LP v2 - Social Proof
+        </a>
+        <a href="/lp/v3" target="_blank" class="flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-lg hover:from-purple-600 hover:to-purple-700 transition font-medium">
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          LP v3 - Video
+        </a>
+        <a href="/lp/v4" target="_blank" class="flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-lg hover:from-orange-600 hover:to-orange-700 transition font-medium">
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          LP v4 - Urgency
+        </a>
+        <a href="/lp/v5" target="_blank" class="flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg hover:from-red-600 hover:to-red-700 transition font-medium">
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          LP v5 - Long Form
+        </a>
+      </div>
+    </div>
+
+    <!-- Postback Info -->
+    <div class="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-6">
+      <h3 class="text-lg font-semibold text-blue-800 flex items-center gap-2 mb-4">
+        <i data-lucide="info" class="w-5 h-5"></i>
+        Konfiguracja FireAds Postback
+      </h3>
+      <p class="text-blue-700 mb-3">Ustaw poniższy URL jako adres postback w ustawieniach FireAds:</p>
+      <code class="block bg-white px-4 py-3 rounded-lg text-sm text-gray-800 border border-blue-200 break-all" id="postbackUrl">
+        https://TWOJA_DOMENA/postback
+      </code>
+      <p class="text-blue-600 text-sm mt-3">
+        <strong>Ważne:</strong> Upewnij się, że parametr <code class="bg-white px-1 rounded">sid</code> jest przekazywany w linku afiliacyjnym.
+      </p>
+    </div>
+  </main>
+
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // Set default date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('dateFilter').value = today;
+
+    // LP version colors for visual distinction
+    const lpColors = {
+      'v1': 'bg-blue-100 text-blue-800',
+      'v2': 'bg-green-100 text-green-800',
+      'v3': 'bg-purple-100 text-purple-800',
+      'v4': 'bg-orange-100 text-orange-800',
+      'v5': 'bg-red-100 text-red-800'
+    };
+
+    async function fetchStats(date) {
+      try {
+        const response = await fetch(`/api/stats?date=${date}`);
+        const data = await response.json();
+        return data;
+      } catch (error) {
+        console.error('Error fetching stats:', error);
+        return { stats: [] };
+      }
+    }
+
+    async function fetchTotalStats() {
+      try {
+        const response = await fetch('/api/stats/total');
+        const data = await response.json();
+        return data;
+      } catch (error) {
+        console.error('Error fetching total stats:', error);
+        return { stats: [] };
+      }
+    }
+
+    function renderStatsTable(stats) {
+      const tbody = document.getElementById('statsTable');
+      
+      if (stats.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="px-6 py-8 text-center text-gray-500">
+              Brak danych dla wybranego dnia
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = stats.map(s => `
+        <tr class="hover:bg-gray-50 transition">
+          <td class="px-6 py-4">
+            <span class="px-3 py-1 rounded-full text-sm font-medium ${lpColors[s.lp_version] || 'bg-gray-100 text-gray-800'}">
+              ${s.lp_version.toUpperCase()}
+            </span>
+          </td>
+          <td class="px-6 py-4 text-right font-medium text-gray-800">${s.views.toLocaleString()}</td>
+          <td class="px-6 py-4 text-right font-medium text-gray-800">${s.clicks.toLocaleString()}</td>
+          <td class="px-6 py-4 text-right">
+            <span class="${s.ctr >= 5 ? 'text-green-600' : 'text-gray-600'} font-medium">${s.ctr}%</span>
+          </td>
+          <td class="px-6 py-4 text-right font-medium text-gray-800">${s.leads}</td>
+          <td class="px-6 py-4 text-right">
+            <span class="${s.cr >= 10 ? 'text-green-600' : 'text-gray-600'} font-medium">${s.cr}%</span>
+          </td>
+          <td class="px-6 py-4 text-right font-semibold text-green-600">${s.revenue.toFixed(2)} PLN</td>
+          <td class="px-6 py-4 text-center">
+            <a href="/lp/${s.lp_version}" target="_blank" class="text-blue-600 hover:text-blue-800">
+              <i data-lucide="external-link" class="w-4 h-4 inline"></i>
+            </a>
+          </td>
+        </tr>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function renderTotalStatsTable(stats) {
+      const tbody = document.getElementById('totalStatsTable');
+      
+      if (stats.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="px-6 py-8 text-center text-gray-500">
+              Brak danych
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      // Find best performing LP
+      const bestLP = stats.reduce((best, current) => 
+        (parseFloat(current.cr) > parseFloat(best.cr)) ? current : best
+      , stats[0]);
+
+      tbody.innerHTML = stats.map(s => `
+        <tr class="hover:bg-gray-50 transition ${s.lp_version === bestLP.lp_version ? 'bg-green-50' : ''}">
+          <td class="px-6 py-4">
+            <span class="px-3 py-1 rounded-full text-sm font-medium ${lpColors[s.lp_version] || 'bg-gray-100 text-gray-800'}">
+              ${s.lp_version.toUpperCase()}
+              ${s.lp_version === bestLP.lp_version ? '🏆' : ''}
+            </span>
+          </td>
+          <td class="px-6 py-4 text-right font-medium text-gray-800">${s.total_views.toLocaleString()}</td>
+          <td class="px-6 py-4 text-right font-medium text-gray-800">${s.total_clicks.toLocaleString()}</td>
+          <td class="px-6 py-4 text-right">
+            <span class="${parseFloat(s.ctr) >= 5 ? 'text-green-600' : 'text-gray-600'} font-medium">${s.ctr}%</span>
+          </td>
+          <td class="px-6 py-4 text-right font-medium text-gray-800">${s.total_leads}</td>
+          <td class="px-6 py-4 text-right">
+            <span class="${parseFloat(s.cr) >= 10 ? 'text-green-600' : 'text-gray-600'} font-medium">${s.cr}%</span>
+          </td>
+          <td class="px-6 py-4 text-right font-semibold text-green-600">${s.total_revenue.toFixed(2)} PLN</td>
+        </tr>
+      `).join('');
+    }
+
+    function updateSummary(stats) {
+      const totals = stats.reduce((acc, s) => ({
+        views: acc.views + s.views,
+        clicks: acc.clicks + s.clicks,
+        leads: acc.leads + s.leads,
+        revenue: acc.revenue + s.revenue
+      }), { views: 0, clicks: 0, leads: 0, revenue: 0 });
+
+      document.getElementById('totalViews').textContent = totals.views.toLocaleString();
+      document.getElementById('totalClicks').textContent = totals.clicks.toLocaleString();
+      document.getElementById('totalLeads').textContent = totals.leads.toLocaleString();
+      document.getElementById('totalRevenue').textContent = `${totals.revenue.toFixed(2)} PLN`;
+    }
+
+    async function refreshStats() {
+      const date = document.getElementById('dateFilter').value;
+      document.getElementById('statsDate').textContent = new Date(date).toLocaleDateString('pl-PL', { 
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+      });
+
+      const [dailyData, totalData] = await Promise.all([
+        fetchStats(date),
+        fetchTotalStats()
+      ]);
+
+      renderStatsTable(dailyData.stats);
+      renderTotalStatsTable(totalData.stats);
+      updateSummary(dailyData.stats);
+    }
+
+    // Update postback URL
+    document.getElementById('postbackUrl').textContent = `${window.location.origin}/postback`;
+
+    // Initial load
+    refreshStats();
+
+    // Auto-refresh every 30 seconds
+    setInterval(refreshStats, 30000);
+
+    // Date filter change
+    document.getElementById('dateFilter').addEventListener('change', refreshStats);
+  </script>
+</body>
+</html>

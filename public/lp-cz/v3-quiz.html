@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Romancek.cz - Najděte Svou Partnerku</title>
+  <meta name="description" content="Romancek.cz - Diskrétní seznamka pro dospělé. Poznejte ženy ve Vašem okolí, které hledají setkání.">
+  <meta property="og:title" content="Romancek.cz - Diskrétní seznamka">
+  <meta property="og:description" content="Poznejte ženy ve Vašem okolí, které hledají diskrétní setkání.">
+  <meta property="og:image" content="/assets/images/meta.jpg">
+  <meta property="og:type" content="website">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { 
+      height: 100%; 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+      min-height: 100vh;
+    }
+    .header {
+      background: #fff;
+      padding: 15px 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+      color: #e63946;
+    }
+    .progress-bar {
+      height: 4px;
+      background: #e9ecef;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #e63946, #f4a261);
+      transition: width 0.5s ease;
+    }
+    .container {
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+    .step {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+    .step.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .step-indicator {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #6c757d;
+      font-size: 13px;
+    }
+    .question {
+      background: #fff;
+      border-radius: 20px;
+      padding: 30px 25px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .question-icon {
+      font-size: 50px;
+      margin-bottom: 15px;
+    }
+    .question-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #212529;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+    .question-sub {
+      font-size: 14px;
+      color: #6c757d;
+      margin-bottom: 25px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 18px 20px;
+      background: #f8f9fa;
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: left;
+    }
+    .option:hover {
+      border-color: #e63946;
+      background: #fff5f5;
+    }
+    .option:active {
+      transform: scale(0.98);
+    }
+    .option-icon {
+      font-size: 24px;
+      width: 40px;
+      text-align: center;
+    }
+    .option-text {
+      flex: 1;
+    }
+    .option-title {
+      font-weight: 600;
+      color: #212529;
+      font-size: 15px;
+    }
+    .option-desc {
+      font-size: 12px;
+      color: #6c757d;
+      margin-top: 2px;
+    }
+    /* Results Page */
+    .results {
+      text-align: center;
+    }
+    .results-icon {
+      font-size: 60px;
+      margin-bottom: 15px;
+      animation: bounce 1s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .results-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #212529;
+      margin-bottom: 10px;
+    }
+    .results-highlight {
+      color: #e63946;
+    }
+    .results-desc {
+      font-size: 14px;
+      color: #6c757d;
+      margin-bottom: 25px;
+      line-height: 1.5;
+    }
+    .match-preview {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+    .match-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e63946, #f4a261);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 5px 15px rgba(230,57,70,0.3);
+    }
+    .match-avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .cta-btn {
+      display: block;
+      width: 100%;
+      padding: 18px 30px;
+      background: linear-gradient(135deg, #e63946 0%, #d62839 100%);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(230,57,70,0.4);
+      transition: all 0.3s;
+    }
+    .cta-btn:active {
+      transform: scale(0.98);
+    }
+    .trust-badges {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+      font-size: 11px;
+      color: #6c757d;
+    }
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 50px 20px;
+    }
+    .loading.active { display: block; }
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid #e9ecef;
+      border-top-color: #e63946;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .loading-text {
+      color: #6c757d;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">♥ Romancek.cz</div>
+  </header>
+  
+  <!-- Progress Bar -->
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width: 50%"></div>
+  </div>
+
+  <div class="container">
+    <!-- Step 1: Age Gate -->
+    <div class="step active" id="step1">
+      <div class="step-indicator">Otázka 1 ze 2</div>
+      <div class="question">
+        <div class="question-icon">♂</div>
+        <h2 class="question-title">Kolik Vám je let?</h2>
+        <p class="question-sub">Pro zobrazení vhodných profilů</p>
+        <div class="options">
+          <div class="option" data-value="45plus" data-next="2">
+            <div class="option-icon">◆</div>
+            <div class="option-text">
+              <div class="option-title">45 let nebo více</div>
+            </div>
+          </div>
+          <div class="option" data-value="below45" data-next="2">
+            <div class="option-icon">◇</div>
+            <div class="option-text">
+              <div class="option-title">Méně než 45 let</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Intent -->
+    <div class="step" id="step2">
+      <div class="step-indicator">Otázka 2 ze 2</div>
+      <div class="question">
+        <div class="question-icon">♀</div>
+        <h2 class="question-title">Co hledáte?</h2>
+        <p class="question-sub">Najdeme ženy se stejným zájmem</p>
+        <div class="options">
+          <div class="option" data-value="serious" data-next="results">
+            <div class="option-icon">♥</div>
+            <div class="option-text">
+              <div class="option-title">Vážný vztah</div>
+            </div>
+          </div>
+          <div class="option" data-value="casual" data-next="results">
+            <div class="option-icon">♦</div>
+            <div class="option-text">
+              <div class="option-title">Nezávazné setkání</div>
+            </div>
+          </div>
+          <div class="option" data-value="both" data-next="results">
+            <div class="option-icon">♣</div>
+            <div class="option-text">
+              <div class="option-title">Uvidím podle situace</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <div class="loading-text">Hledáme Vaše ideální partnerky...</div>
+    </div>
+
+    <!-- Results -->
+    <div class="step" id="results">
+      <div class="question results">
+        <div class="results-icon">♥</div>
+        <h2 class="results-title">
+          Našli jsme <span class="results-highlight" id="matchCount">12</span> žen!
+        </h2>
+        <p class="results-desc">
+          Na základě Vašich odpovědí jsme našli kompatibilní ženy ve Vašem okolí, které hledají muže jako jste Vy.
+        </p>
+        <div class="match-preview">
+          <div class="match-avatar">
+            <img src="/assets/images/match1.jpg" alt="" onerror="this.style.display='none';this.parentElement.textContent='L'">
+          </div>
+          <div class="match-avatar">
+            <img src="/assets/images/match2.jpg" alt="" onerror="this.style.display='none';this.parentElement.textContent='M'">
+          </div>
+          <div class="match-avatar">
+            <img src="/assets/images/match3.jpg" alt="" onerror="this.style.display='none';this.parentElement.textContent='P'">
+          </div>
+        </div>
+        <button class="cta-btn" id="ctaBtn">
+          ZOBRAZIT PROFILY →
+        </button>
+        <div class="trust-badges">
+          <span>● Diskretni</span>
+          <span>✓ Overeno</span>
+          <span>► Ihned</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tracking Script -->
+  <script>
+    const LP_VERSION = 'cz-v3-quiz';
+    let visitorId = localStorage.getItem('vid_cz');
+    
+    if (!visitorId) {
+      visitorId = 'czv3_' + Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+      localStorage.setItem('vid_cz', visitorId);
+    }
+
+    // Track page view
+    const trackImg = new Image();
+    trackImg.src = `/track?lp=${LP_VERSION}&vid=${visitorId}&_=${Date.now()}`;
+
+    // Quiz state
+    let answers = {};
+    let userSegment = 'below45'; // default
+
+    // Config - ROUTING LINKS
+    const LINK_A = '/click?lp=' + LP_VERSION + '&vid=' + visitorId + '&segment=45plus';
+    const LINK_B = '/click?lp=' + LP_VERSION + '&vid=' + visitorId + '&segment=below45';
+
+    // Progress mapping
+    const progressMap = {
+      '1': 50,
+      '2': 100,
+      'results': 100
+    };
+
+    // Option click handlers
+    document.querySelectorAll('.option').forEach(option => {
+      option.addEventListener('click', function() {
+        const value = this.dataset.value;
+        const nextStep = this.dataset.next;
+        const currentStep = this.closest('.step').id.replace('step', '');
+        
+        // Save answer
+        answers['step' + currentStep] = value;
+        
+        // Track age segment
+        if (currentStep === '1') {
+          userSegment = value === '45plus' ? '45plus' : 'below45';
+        }
+
+        // Hide current step
+        this.closest('.step').classList.remove('active');
+
+        if (nextStep === 'results') {
+          // Show loading
+          document.getElementById('loading').classList.add('active');
+          
+          // Simulate processing
+          setTimeout(() => {
+            document.getElementById('loading').classList.remove('active');
+            document.getElementById('results').classList.add('active');
+            document.getElementById('progressFill').style.width = '100%';
+            
+            // Randomize match count
+            const matchCount = userSegment === '45plus' ? 
+              Math.floor(Math.random() * 8) + 8 : 
+              Math.floor(Math.random() * 15) + 20;
+            document.getElementById('matchCount').textContent = matchCount;
+          }, 2000);
+        } else {
+          // Show next step
+          document.getElementById('step' + nextStep).classList.add('active');
+          document.getElementById('progressFill').style.width = progressMap[nextStep] + '%';
+        }
+      });
+    });
+
+    // CTA button - route based on segment
+    document.getElementById('ctaBtn').addEventListener('click', function() {
+      window.location.href = userSegment === '45plus' ? LINK_A : LINK_B;
+    });
+  </script>
+</body>
+</html>

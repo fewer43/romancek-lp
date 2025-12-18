@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zacznij Zarabiać Online - Darmowy Dostęp</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-white min-h-screen">
+  <!-- V1: Minimalistyczny - czysty design, focus na jednym CTA -->
+  
+  <div class="max-w-2xl mx-auto px-6 py-16 text-center">
+    <!-- Logo/Brand -->
+    <div class="mb-12">
+      <span class="text-sm font-medium text-gray-500 uppercase tracking-wider">Ekskluzywna Oferta</span>
+    </div>
+
+    <!-- Main Headline -->
+    <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6 leading-tight">
+      Odkryj Sprawdzony System<br>
+      <span class="text-blue-600">Zarabiania Online</span>
+    </h1>
+
+    <!-- Subheadline -->
+    <p class="text-xl text-gray-600 mb-10 max-w-lg mx-auto">
+      Dołącz do tysięcy osób, które już zmieniły swoje życie finansowe. 
+      Bezpłatna rejestracja zajmuje tylko 2 minuty.
+    </p>
+
+    <!-- CTA Button -->
+    <a href="#" id="ctaButton" class="inline-block px-10 py-5 bg-blue-600 text-white text-lg font-bold rounded-xl hover:bg-blue-700 transform hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-xl">
+      Rozpocznij Za Darmo →
+    </a>
+
+    <!-- Trust Elements -->
+    <div class="mt-10 flex items-center justify-center gap-6 text-sm text-gray-500">
+      <span class="flex items-center gap-1">
+        <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+        Bez opłat
+      </span>
+      <span class="flex items-center gap-1">
+        <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+        Bez doświadczenia
+      </span>
+      <span class="flex items-center gap-1">
+        <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+        Natychmiastowy dostęp
+      </span>
+    </div>
+
+    <!-- Simple Stats -->
+    <div class="mt-16 grid grid-cols-3 gap-8 border-t border-gray-100 pt-12">
+      <div>
+        <div class="text-3xl font-bold text-gray-900">15k+</div>
+        <div class="text-sm text-gray-500">Użytkowników</div>
+      </div>
+      <div>
+        <div class="text-3xl font-bold text-gray-900">4.9/5</div>
+        <div class="text-sm text-gray-500">Ocena</div>
+      </div>
+      <div>
+        <div class="text-3xl font-bold text-gray-900">24/7</div>
+        <div class="text-sm text-gray-500">Wsparcie</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tracking Script -->
+  <script>
+    const LP_VERSION = 'v1';
+    let visitorId = localStorage.getItem('vid');
+    
+    if (!visitorId) {
+      visitorId = 'v1_' + Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+      localStorage.setItem('vid', visitorId);
+    }
+
+    // Track page view
+    const trackImg = new Image();
+    trackImg.src = `/track?lp=${LP_VERSION}&vid=${visitorId}&_=${Date.now()}`;
+
+    // Track click
+    document.getElementById('ctaButton').addEventListener('click', function(e) {
+      e.preventDefault();
+      window.location.href = `/click?lp=${LP_VERSION}&vid=${visitorId}`;
+    });
+  </script>
+</body>
+</html>

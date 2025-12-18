@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚠️ Ostatnie Miejsca - Zamknięcie Za 24h</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .shake { animation: shake 0.5s ease-in-out infinite; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      75% { transform: translateX(2px); }
+    }
+    .pulse-border { animation: pulseBorder 2s ease-in-out infinite; }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+  </style>
+</head>
+<body class="bg-red-50 min-h-screen">
+  <!-- V4: Urgency/Scarcity - countdown, ograniczone miejsca -->
+  
+  <!-- Urgency Banner -->
+  <div class="bg-red-600 text-white py-3 text-center">
+    <div class="flex items-center justify-center gap-2">
+      <span class="shake">⚠️</span>
+      <span class="font-bold">UWAGA: Rejestracja zamyka się za </span>
+      <span id="countdown" class="bg-white text-red-600 px-3 py-1 rounded font-mono font-bold">23:59:59</span>
+    </div>
+  </div>
+
+  <div class="max-w-3xl mx-auto px-6 py-12">
+    <!-- Warning Box -->
+    <div class="bg-yellow-100 border-l-4 border-yellow-500 p-4 mb-8 rounded-r-lg">
+      <div class="flex items-start gap-3">
+        <span class="text-2xl">⚡</span>
+        <div>
+          <p class="font-bold text-yellow-800">Limitowana oferta!</p>
+          <p class="text-yellow-700">Zostało tylko <strong id="spotsLeft">23</strong> miejsc z 500. Po wyczerpaniu limitu rejestracja zostanie zamknięta.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+      <div class="text-center mb-8">
+        <span class="inline-block px-4 py-1 bg-red-100 text-red-600 text-sm font-bold rounded-full mb-4">
+          🔥 OSTATNIA SZANSA
+        </span>
+        <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">
+          Ekskluzywny Program Zarabiania<br>
+          <span class="text-red-600">Zamyka Się Dzisiaj!</span>
+        </h1>
+        <p class="text-gray-600 text-lg">
+          Przez ostatnie 3 miesiące ten program był dostępny tylko dla wybranych. 
+          Teraz masz <strong>ostatnią szansę</strong> dołączyć.
+        </p>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mb-8">
+        <div class="flex justify-between text-sm mb-2">
+          <span class="text-gray-600">Zajęte miejsca</span>
+          <span class="font-bold text-red-600"><span id="spotsTaken">477</span>/500</span>
+        </div>
+        <div class="h-4 bg-gray-200 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-red-500 to-red-600 rounded-full transition-all duration-500" style="width: 95.4%"></div>
+        </div>
+        <p class="text-center text-sm text-gray-500 mt-2">Miejsca znikają w czasie rzeczywistym</p>
+      </div>
+
+      <!-- Benefits -->
+      <div class="space-y-4 mb-8">
+        <div class="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
+          <span class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center text-white text-sm">✓</span>
+          <span class="text-gray-800">Pełny dostęp do systemu zarabiania</span>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
+          <span class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center text-white text-sm">✓</span>
+          <span class="text-gray-800">Wsparcie mentora przez pierwsze 30 dni</span>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
+          <span class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center text-white text-sm">✓</span>
+          <span class="text-gray-800">Bonus: Ekskluzywne strategie (wartość 497 zł)</span>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
+          <span class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center text-white text-sm">✓</span>
+          <span class="text-gray-800">Dostęp do zamkniętej grupy VIP</span>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="text-center">
+        <a href="#" id="ctaButton" class="pulse-border inline-block w-full md:w-auto px-12 py-5 bg-red-600 text-white text-xl font-bold rounded-xl hover:bg-red-700 transform hover:scale-105 transition-all duration-200 shadow-lg">
+          🔒 ZABEZPIECZ SWOJE MIEJSCE
+        </a>
+        <p class="mt-4 text-gray-500 text-sm">
+          <span class="text-red-600 font-bold">⏰ Oferta wygasa za:</span> 
+          <span id="countdown2" class="font-mono">23:59:59</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="bg-white rounded-xl shadow-md p-6">
+      <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
+        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+        Aktywność na żywo
+      </h3>
+      <div class="space-y-3" id="activityFeed">
+        <div class="flex items-center justify-between text-sm py-2 border-b">
+          <span class="text-gray-600">Ktoś z Warszawy właśnie się zarejestrował</span>
+          <span class="text-gray-400">teraz</span>
+        </div>
+        <div class="flex items-center justify-between text-sm py-2 border-b">
+          <span class="text-gray-600">Ktoś z Krakowa właśnie się zarejestrował</span>
+          <span class="text-gray-400">2 min temu</span>
+        </div>
+        <div class="flex items-center justify-between text-sm py-2">
+          <span class="text-gray-600">Ktoś z Gdańska właśnie się zarejestrował</span>
+          <span class="text-gray-400">5 min temu</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Warning -->
+    <div class="mt-8 text-center">
+      <p class="text-red-600 font-bold text-lg">
+        ⚠️ Po zamknięciu rejestracji nie będzie możliwości dołączenia!
+      </p>
+      <a href="#" id="ctaButton2" class="inline-block mt-4 px-8 py-4 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800 transition">
+        Nie chcę przegapić tej okazji →
+      </a>
+    </div>
+  </div>
+
+  <!-- Tracking Script -->
+  <script>
+    const LP_VERSION = 'v4';
+    let visitorId = localStorage.getItem('vid');
+    
+    if (!visitorId) {
+      visitorId = 'v4_' + Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+      localStorage.setItem('vid', visitorId);
+    }
+
+    // Track page view
+    const trackImg = new Image();
+    trackImg.src = `/track?lp=${LP_VERSION}&vid=${visitorId}&_=${Date.now()}`;
+
+    // Track clicks
+    document.querySelectorAll('#ctaButton, #ctaButton2').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        window.location.href = `/click?lp=${LP_VERSION}&vid=${visitorId}`;
+      });
+    });
+
+    // Countdown timer
+    function updateCountdown() {
+      const now = new Date();
+      const endOfDay = new Date();
+      endOfDay.setHours(23, 59, 59, 999);
+      
+      const diff = endOfDay - now;
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      
+      const timeStr = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      document.getElementById('countdown').textContent = timeStr;
+      document.getElementById('countdown2').textContent = timeStr;
+    }
+    
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // Simulate spots decreasing
+    setInterval(() => {
+      const spotsLeft = document.getElementById('spotsLeft');
+      const spotsTaken = document.getElementById('spotsTaken');
+      const progressBar = document.getElementById('progressBar');
+      
+      let left = parseInt(spotsLeft.textContent);
+      if (left > 5 && Math.random() > 0.7) {
+        left--;
+        spotsLeft.textContent = left;
+        spotsTaken.textContent = 500 - left;
+        progressBar.style.width = ((500 - left) / 500 * 100) + '%';
+      }
+    }, 10000);
+  </script>
+</body>
+</html>

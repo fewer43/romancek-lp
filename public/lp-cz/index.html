@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Romancek.cz - Nacitani...</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0d0d0d;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    .loader {
+      width: 50px;
+      height: 50px;
+      border: 3px solid #333;
+      border-top-color: #ff4757;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .text {
+      color: #888;
+      font-size: 14px;
+    }
+    .logo {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 30px;
+    }
+    .logo span { color: #ff4757; }
+  </style>
+</head>
+<body>
+  <div class="logo"><span>Romancek</span>.cz</div>
+  <div class="loader"></div>
+  <div class="text">Nacitani profilu...</div>
+
+  <script>
+    // Dostepne landing page
+    const landingPages = [
+      '/lp-cz/v1-portal',
+      '/lp-cz/v2-agegate',
+      '/lp-cz/v3-quiz',
+      '/lp-cz/v4-chatbot',
+      '/lp-cz/v5-advertorial'
+    ];
+
+    // Losowe przekierowanie po krotkim opoznieniu (symulacja ladowania)
+    setTimeout(() => {
+      const randomIndex = Math.floor(Math.random() * landingPages.length);
+      const selectedLP = landingPages[randomIndex];
+      
+      // Zachowaj query params jesli istnieja (np. utm, fbclid itp.)
+      const queryString = window.location.search;
+      window.location.href = selectedLP + queryString;
+    }, 800);
+  </script>
+</body>
+</html>
